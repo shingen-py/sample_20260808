@@ -4,6 +4,7 @@
 # これがないと3.10以上でしか動かず、置く場所を選ぶことになる。
 from __future__ import annotations
 
+import os
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
@@ -48,7 +49,7 @@ from ui_styles import (
     FIT_PADDING,
     MAP_HEIGHT,
     MAP_STYLES,
-    MAP_TILES,
+    map_tile_options,
     MARKER_CLASS,
     MARKER_SIZE,
     PAGE_STYLES,
@@ -323,10 +324,14 @@ if not results:
     else:
         st.info(f"{conditions}に合う目撃の記録がありません。条件を変えてください。")
 
+carto_key = os.environ.get("CARTO_BASEMAPS_API_KEY", "").strip()
+if not carto_key:
+    st.info("背景地図は準備中です。目撃地点のピンと一覧は引き続き確認できます。")
+
 bear_map = folium.Map(
     location=YAMANASHI_CENTER,
     zoom_start=YAMANASHI_ZOOM,
-    tiles=MAP_TILES,
+    **map_tile_options(carto_key),
     # ホイールでのズームは切る。Leafletはホイールの累積量を必ず1段以上に丸めるため、
     # 感度を下げても、スクロールが判定区間をまたぐと複数段動いてしまう。
     # 拡大縮小は左上の+/-ボタンとダブルクリックで行う。

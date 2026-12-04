@@ -21,7 +21,7 @@ from ui_styles import (
     FIT_MAX_ZOOM,
     FIT_PADDING,
     MAP_STYLES,
-    MAP_TILES,
+    map_tile_options,
     MARKER_CLASS,
     MARKER_SIZE,
     POPUP_CLASS,
@@ -51,7 +51,7 @@ def build_map(with_marker: bool = False) -> str:
     bear_map = folium.Map(
         location=(35.66, 138.57),
         zoom_start=9,
-        tiles=MAP_TILES,
+        **map_tile_options("test-key"),
         scroll_wheel_zoom=False,
         zoom_snap=1,
         zoom_delta=1,
@@ -85,7 +85,7 @@ def render_overlay(overlay) -> str:
     届く形かどうかは`tests/test_streamlit_render.py`で確かめる。
     """
 
-    bear_map = folium.Map(location=(35.66, 138.57), zoom_start=9, tiles=MAP_TILES)
+    bear_map = folium.Map(location=(35.66, 138.57), zoom_start=9, **map_tile_options("test-key"))
     bear_map.add_child(overlay)
 
     return html_module.unescape(bear_map._repr_html_())
@@ -94,6 +94,13 @@ def render_overlay(overlay) -> str:
 class TileTest(unittest.TestCase):
     def setUp(self):
         self.html = build_map()
+
+    def test_tiles_require_a_configured_key(self):
+        empty_map = folium.Map(**map_tile_options("  ")).get_root().render()
+        self.assertNotIn("L.tileLayer(", empty_map)
+        self.assertIn('"maxZoom": 19', empty_map)
+        self.assertTrue(map_tile_options("a+b")["tiles"].endswith("?key=a%2Bb"))
+        self.assertIn("?key=test-key", self.html)
 
     def test_muted_tiles_are_used(self):
         """OpenStreetMap標準タイルではなく、淡いタイルを使う。"""
@@ -339,7 +346,7 @@ class MapControlsTest(unittest.TestCase):
         bear_map = folium.Map(
             location=(35.66, 138.57),
             zoom_start=9,
-            tiles=MAP_TILES,
+            **map_tile_options("test-key"),
             zoom_control=ZOOM_CONTROL_POSITION,
         )
         html = html_module.unescape(bear_map._repr_html_())
@@ -360,7 +367,7 @@ class FitBoundsTest(unittest.TestCase):
 
     def build(self, bounds):
         bear_map = folium.Map(
-            location=(35.66, 138.57), zoom_start=9, tiles=MAP_TILES
+            location=(35.66, 138.57), zoom_start=9, **map_tile_options("test-key")
         )
         if bounds:
             bear_map.fit_bounds(bounds, padding=FIT_PADDING, max_zoom=FIT_MAX_ZOOM)

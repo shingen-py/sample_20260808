@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 from html import escape
+from urllib.parse import quote
 
 
 # 指示書「Light / Nature」パレット。
@@ -83,8 +84,18 @@ FIT_PADDING = (30, 30)
 
 # 地図のベースタイル。OpenStreetMap標準は情報量と彩度が高く、ピンが埋もれる。
 # 淡い地図に変えて、目撃地点を主役にする。
-# foliumに同梱の指定で、attributionも自動で付く。追加インストールは不要。
-MAP_TILES = "CartoDB positron"
+def map_tile_options(api_key: str) -> dict:
+    api_key = api_key.strip()
+    if not api_key:
+        # タイルが無くてもMarkerClusterが拡大上限を取得できるようLeafletに渡す。
+        return {"tiles": None, "maxZoom": 19}
+
+    return {
+        "tiles": "https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png?key="
+        + quote(api_key, safe=""),
+        "attr": '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> '
+        'contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    }
 
 # ヘッダーのアイコン。emojiではなく図形で描く。色はブランド色を継ぐ。
 PAW_SVG = (
@@ -792,7 +803,7 @@ EXTERNAL_HOSTS = (
     ("cdnjs.cloudflare.com", "ピンをまとめる機能のプログラム"),
     ("code.jquery.com", "jQuery（Leaflet が使う）"),
     ("netdna.bootstrapcdn.com", "アイコン用のスタイル"),
-    ("basemaps.cartocdn.com", "地図の画像。地図を動かすたびに読み込む"),
+    ("basemaps.cartocdn.com", "背景地図が有効なとき、地図の画像を読み込む"),
 )
 
 CONTACT_UNSET_TEXT = "連絡先は公開時に設定します（現在は未設定）。"

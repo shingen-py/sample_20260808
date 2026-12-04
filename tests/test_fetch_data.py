@@ -5,6 +5,8 @@
 ここが甘いと、県のサイトが落ちた日に空のファイルで上書きしてしまう。
 """
 
+import csv
+import io
 import sys
 import tempfile
 import unittest
@@ -72,17 +74,19 @@ class ProblemsInTest(unittest.TestCase):
     def test_a_file_with_no_usable_coordinates_is_rejected(self):
         """列はそろっているが座標が全部壊れている、という壊れ方もある。"""
 
-        lines = real_csv().decode("utf-8-sig").splitlines()
-        header = lines[0]
-        broken = [header]
-        for line in lines[1:]:
-            parts = line.split(",")
-            if len(parts) >= 2:
-                parts[-1] = "?"
-                parts[-2] = "?"
-            broken.append(",".join(parts))
+        reader = csv.reader(io.StringIO(real_csv().decode("utf-8-sig"), newline=""))
+        header = next(reader)
+        latitude, longitude = header.index("緯度"), header.index("経度")
+        output = io.StringIO(newline="")
+        writer = csv.writer(output)
+        writer.writerow(header + ["", "", ""])
+        for row in reader:
+            if not row:
+                continue
+            row[latitude] = row[longitude] = "?"
+            writer.writerow(row + ["", "", ""])
 
-        problems = problems_in("\n".join(broken).encode("utf-8"))
+        problems = problems_in(output.getvalue().encode("utf-8"))
 
         self.assertIn("地図に出せる座標が1件もありません", problems)
 

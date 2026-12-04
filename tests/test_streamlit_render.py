@@ -22,7 +22,7 @@ from ui_styles import (
     HOME_LABEL,
     LIST_CLASS,
     MAP_STYLES,
-    MAP_TILES,
+    map_tile_options,
     MARKER_CLASS,
     MARKER_SIZE,
     ZOOM_CONTROL_POSITION,
@@ -57,7 +57,7 @@ def sent_to_the_browser() -> str:
     bear_map = folium.Map(
         location=(35.66, 138.57),
         zoom_start=9,
-        tiles=MAP_TILES,
+        **map_tile_options("test-key"),
         scroll_wheel_zoom=False,
         zoom_snap=1,
         zoom_delta=1,
